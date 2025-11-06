@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../app/store/hooks';
-import { 
-  fetchDecks, 
-  createDeck, 
+import {
+  fetchDecks,
+  createDeck,
   updateDeck,
-  deleteDeck, 
+  deleteDeck,
   shareToggleDeck,
-  selectDecks, 
-  selectDeckLoading, 
-  selectDeckError, 
-  Deck 
+  copyDeck,
+  selectDecks,
+  selectDeckLoading,
+  selectDeckError,
+  Deck
 } from '../../app/store/slices/deck.slice';
 import { DeckList, DeckForm } from '../../components/deck';
 import { Modal } from '../../components/common';
@@ -71,8 +72,20 @@ const DecksPage: React.FC = () => {
   };
 
   const handleCopyDeck = (deckId: string) => {
-    // TODO: Implement copy deck functionality
-    console.log('Copy deck:', deckId);
+    const deck = decks.find(d => d._id === deckId);
+    if (!deck) {
+      console.error('Deck not found');
+      return;
+    }
+
+    dispatch(copyDeck({ deckId, title: `Copy of ${deck.title}` }))
+      .unwrap()
+      .then((newDeck) => {
+        navigate(`/decks/${newDeck._id}`);
+      })
+      .catch((err) => {
+        console.error('Failed to copy deck:', err);
+      });
   };
 
   const handleArchiveDeck = (deckId: string, archived: boolean) => {

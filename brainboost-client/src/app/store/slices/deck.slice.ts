@@ -130,6 +130,21 @@ export const fetchPublicDecks = createAsyncThunk(
   }
 );
 
+export const copyDeck = createAsyncThunk(
+  'deck/copyDeck',
+  async (
+    { deckId, title }: { deckId: string; title?: string },
+    { rejectWithValue }
+  ) => {
+    try {
+      const response = await api.post(`/decks/${deckId}/copy`, { title });
+      return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to copy deck');
+    }
+  }
+);
+
 // Slice
 const deckSlice = createSlice({
   name: 'deck',
@@ -267,6 +282,20 @@ const deckSlice = createSlice({
         // These are separate from the user's decks, so we don't add them to state.decks
       })
       .addCase(fetchPublicDecks.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      // Copy deck
+      .addCase(copyDeck.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(copyDeck.fulfilled, (state, action: PayloadAction<Deck>) => {
+        state.isLoading = false;
+        state.decks.push(action.payload);
+        state.currentDeck = action.payload;
+      })
+      .addCase(copyDeck.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       });
